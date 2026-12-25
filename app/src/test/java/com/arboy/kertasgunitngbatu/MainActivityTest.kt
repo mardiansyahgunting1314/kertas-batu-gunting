@@ -211,4 +211,15 @@ class MainActivityTest {
         assertTrue(button.getGlobalVisibleRect(visible))
         assertEquals(button.height, visible.height())
     }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun phoneLandscapeShowsIntroButtonWithoutScrolling() {
+        launch()
+        waitFor(500)
+        val button = ShadowDialog.getLatestDialog().findViewById<View>(R.id.btn_info_close)
+        val visible = Rect()
+        assertTrue(button.getGlobalVisibleRect(visible))
+        assertEquals(button.height, visible.height())
+    }
 }
