@@ -18,31 +18,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import java.util.Locale
 
-enum class Choice(val drawableId: Int) {
-    ROCK(R.drawable.ic_batu),
-    PAPER(R.drawable.ic_kertas),
-    SCISSORS(R.drawable.ic_gunting)
-}
-
-enum class GameResult {
-    WIN, LOSE, DRAW
-}
-
-sealed class GameState {
-    object Idle : GameState()
-    data class PlayerSelected(val choice: Choice) : GameState()
-    data class Revealing(val playerChoice: Choice, val comChoice: Choice) : GameState()
-    data class ShowingResult(
-        val playerChoice: Choice,
-        val comChoice: Choice,
-        val result: GameResult
-    ) : GameState()
-
-    data class GameOver(val result: GameResult, val playerScore: Int, val comScore: Int) : GameState()
-}
-
-data class ScoreState(val playerWins: Int = 0, val comWins: Int = 0, val round: Int = 0)
-
 class MainActivity : AppCompatActivity() {
 
     private lateinit var scorePlayer: TextView
@@ -68,7 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnZh: TextView
 
     private var currentState: GameState = GameState.Idle
-    private var scoreState = ScoreState()
+    private val engine = GameEngine()
     private var isAnimating = false
     private val handler = Handler(Looper.getMainLooper())
 
@@ -121,7 +96,7 @@ class MainActivity : AppCompatActivity() {
     private fun onPlayerChoice(choice: Choice) {
         if (isAnimating) return
         if (currentState is GameState.GameOver) return
-        if (scoreState.round >= 5) return
+        if (!engine.hasRoundsLeft) return
 
         isAnimating = true
 
@@ -137,7 +112,7 @@ class MainActivity : AppCompatActivity() {
         ivPlayerChoice.setImageResource(choice.drawableId)
 
         handler.postDelayed({
-            val comChoice = Choice.values().random()
+            val comChoice = engine.chooseForCom()
             currentState = GameState.Revealing(choice, comChoice)
             revealComChoice(comChoice)
         }, 300)
@@ -160,24 +135,16 @@ class MainActivity : AppCompatActivity() {
         val state = currentState
         if (state !is GameState.Revealing) return
 
-        val result = when {
-            state.playerChoice == state.comChoice -> GameResult.DRAW
-            state.playerChoice == Choice.ROCK && state.comChoice == Choice.SCISSORS -> GameResult.WIN
-            state.playerChoice == Choice.SCISSORS && state.comChoice == Choice.PAPER -> GameResult.WIN
-            state.playerChoice == Choice.PAPER && state.comChoice == Choice.ROCK -> GameResult.WIN
-            else -> GameResult.LOSE
-        }
+        val result = engine.playRound(state.playerChoice, state.comChoice)
 
         currentState = GameState.ShowingResult(state.playerChoice, state.comChoice, result)
 
         when (result) {
             GameResult.WIN -> {
-                scoreState = scoreState.copy(playerWins = scoreState.playerWins + 1)
-        resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.win_green))
+                resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.win_green))
                 resultText.text = getString(R.string.win)
             }
             GameResult.LOSE -> {
-                scoreState = scoreState.copy(comWins = scoreState.comWins + 1)
                 resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.player_red))
                 resultText.text = getString(R.string.lose)
             }
@@ -187,7 +154,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        scoreState = scoreState.copy(round = scoreState.round + 1)
         slideInResult(result)
     }
 
@@ -236,15 +202,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkGameOver() {
-        if (scoreState.playerWins >= 3 || scoreState.comWins >= 3 || scoreState.round >= 5) {
-            val finalResult = when {
-                scoreState.playerWins > scoreState.comWins -> GameResult.WIN
-                scoreState.comWins > scoreState.playerWins -> GameResult.LOSE
-                else -> GameResult.DRAW
-            }
-            currentState = GameState.GameOver(finalResult, scoreState.playerWins, scoreState.comWins)
-            showGameOver(finalResult)
-        }
+        if (!engine.isMatchOver) return
+
+        val finalResult = engine.matchResult
+        currentState = GameState.GameOver(finalResult, engine.score.playerWins, engine.score.comWins)
+        showGameOver(finalResult)
     }
 
     private fun showGameOver(result: GameResult) {
@@ -266,7 +228,7 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        finalScoreText.text = "${getString(R.string.player)} ${scoreState.playerWins} - ${scoreState.comWins} ${getString(R.string.com)}"
+        finalScoreText.text = "${getString(R.string.player)} ${engine.score.playerWins} - ${engine.score.comWins} ${getString(R.string.com)}"
 
         gameOverOverlay.animate()
             .alpha(1f)
@@ -280,7 +242,7 @@ class MainActivity : AppCompatActivity() {
     private fun resetGame() {
         isAnimating = false
         currentState = GameState.Idle
-        scoreState = ScoreState()
+        engine.reset()
         ivComChoice.setImageResource(R.drawable.ic_refresh)
         ivPlayerChoice.setImageResource(R.drawable.ic_batu)
 
@@ -298,10 +260,10 @@ class MainActivity : AppCompatActivity() {
     private fun updateUI() {
         val player = getString(R.string.player)
         val com = getString(R.string.com)
-        scorePlayer.text = "$player  ${scoreState.playerWins}"
-        scoreCom.text = "${scoreState.comWins}  $com"
-        roundLabel.text = getString(R.string.round_of, minOf(scoreState.round + 1, 5))
-        roundProgress.progress = scoreState.round
+        scorePlayer.text = "$player  ${engine.score.playerWins}"
+        scoreCom.text = "${engine.score.comWins}  $com"
+        roundLabel.text = getString(R.string.round_of, engine.currentRound)
+        roundProgress.progress = engine.score.round
         resultText.text = getString(R.string.vs)
         resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.text_primary))
         tvPlayerLabel.text = player
@@ -379,4 +341,11 @@ class MainActivity : AppCompatActivity() {
             super.attachBaseContext(newBase)
         }
     }
+
+    private val Choice.drawableId: Int
+        get() = when (this) {
+            Choice.ROCK -> R.drawable.ic_batu
+            Choice.PAPER -> R.drawable.ic_kertas
+            Choice.SCISSORS -> R.drawable.ic_gunting
+        }
 }

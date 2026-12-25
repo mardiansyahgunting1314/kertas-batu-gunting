@@ -10,19 +10,25 @@ Rock Paper Scissors game with a playful dark theme, 3-language support, and best
 - 🏆 **Game Over Overlay** — Win/Lose/Draw with final score
 - 🌙 **Dark Theme** — Gradient background with vibrant accents
 
-## Screenshots
-
-| Game Arena | Result | Game Over |
-|---|---|---|
-| *(screenshot needed)* | *(screenshot needed)* | *(screenshot needed)* |
-
 ## Tech Stack
 
 - **Language:** Kotlin 1.7.20
 - **Min SDK:** 21
 - **Target SDK:** 33
-- **Architecture:** Single Activity, XML layouts, sealed class state machine
+- **Architecture:** Single Activity, XML layouts, sealed class state machine; game rules and scoring in a plain Kotlin `GameEngine`
 - **Dependencies:** AndroidX AppCompat, Material, ConstraintLayout
+
+## Project Structure
+
+```text
+app/src/main/java/com/arboy/kertasgunitngbatu/
+  MainActivity.kt   # UI, animations and language switching
+  GameEngine.kt     # Rules, scoring and rounds
+  Choice.kt         # Rock, paper, scissors
+  GameResult.kt     # Win, lose, draw
+  GameState.kt      # Screen state
+  ScoreState.kt     # Match score
+```
 
 ## How to Build
 
