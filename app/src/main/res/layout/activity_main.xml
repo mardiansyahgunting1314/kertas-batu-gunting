@@ -303,61 +303,67 @@
         android:background="@color/scrim"
         android:clickable="true"
         android:focusable="true"
-        android:padding="24dp"
+        android:padding="@dimen/screen_padding"
         android:visibility="gone">
 
-        <LinearLayout
+        <!-- Scrolls when a short screen or a large font leaves too little height -->
+        <ScrollView
             android:id="@+id/game_over_card"
             android:layout_width="300dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="@drawable/bg_dialog"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="24dp">
+            android:background="@drawable/bg_dialog">
 
-            <ImageView
-                android:id="@+id/iv_game_over"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:importantForAccessibility="no"
-                tools:src="@drawable/ic_hand_scissors" />
-
-            <TextView
-                android:id="@+id/tv_game_over"
-                style="@style/Text"
-                android:layout_marginTop="12dp"
-                android:textSize="30sp"
-                tools:text="@string/win" />
-
-            <TextView
-                android:id="@+id/tv_final_score"
-                style="@style/Text"
-                android:layout_marginTop="4dp"
-                android:textSize="40sp"
-                tools:text="3 – 1" />
-
-            <TextView
-                android:id="@+id/tv_game_over_message"
-                style="@style/Text"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                tools:text="@string/win_message" />
-
-            <Button
-                android:id="@+id/btn_play_again"
-                style="@style/Widget.AppCompat.Button.Borderless"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_button"
-                android:fontFamily="@font/rr_fonts"
-                android:text="@string/play_again"
-                android:textAllCaps="false"
-                android:textColor="@color/on_accent"
-                android:textSize="18sp" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/result_padding">
+
+                <ImageView
+                    android:id="@+id/iv_game_over"
+                    android:layout_width="@dimen/result_image"
+                    android:layout_height="@dimen/result_image"
+                    android:importantForAccessibility="no"
+                    tools:src="@drawable/ic_hand_scissors" />
+
+                <TextView
+                    android:id="@+id/tv_game_over"
+                    style="@style/Text"
+                    android:layout_marginTop="12dp"
+                    android:textSize="30sp"
+                    tools:text="@string/win" />
+
+                <TextView
+                    android:id="@+id/tv_final_score"
+                    style="@style/Text"
+                    android:layout_marginTop="4dp"
+                    android:textSize="40sp"
+                    tools:text="3 – 1" />
+
+                <TextView
+                    android:id="@+id/tv_game_over_message"
+                    style="@style/Text"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp"
+                    tools:text="@string/win_message" />
+
+                <Button
+                    android:id="@+id/btn_play_again"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_button"
+                    android:fontFamily="@font/rr_fonts"
+                    android:text="@string/play_again"
+                    android:textAllCaps="false"
+                    android:textColor="@color/on_accent"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        </ScrollView>
     </FrameLayout>
 </FrameLayout>

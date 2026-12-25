@@ -199,4 +199,16 @@ class MainActivityTest {
         assertEquals("Welcome!", title.text.toString())
         assertFalse(settings.getBoolean("intro_seen", false))
     }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun phoneLandscapeShowsPlayAgainWithoutScrolling() {
+        var match = Match()
+        repeat(Match.WINS_NEEDED) { match = match.play(Choice.ROCK, Choice.SCISSORS) }
+        val button = launch(match).get().findViewById<View>(R.id.btn_play_again)
+        waitFor(500)
+        val visible = Rect()
+        assertTrue(button.getGlobalVisibleRect(visible))
+        assertEquals(button.height, visible.height())
+    }
 }
