@@ -1,418 +1,369 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     tools:context=".MainActivity">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <!-- Score Bar -->
         <LinearLayout
-            android:id="@+id/score_bar"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_active"
+            style="@style/GameColumn"
+            android:layout_height="wrap_content"
             android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
 
-            <TextView
-                android:id="@+id/score_player"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="@font/rr_fonts"
-                android:gravity="center"
-                android:text="@string/player"
-                android:textColor="@color/player_red"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/score_vs"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/rr_fonts"
-                android:text="@string/vs"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/score_com"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="@font/rr_fonts"
-                android:gravity="center"
-                android:text="@string/com"
-                android:textColor="@color/com_blue"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Language Toggle -->
-        <LinearLayout
-            android:id="@+id/language_bar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/score_bar">
-
-            <TextView
-                android:id="@+id/btn_en"
-                android:layout_width="40dp"
-                android:layout_height="28dp"
-                android:background="@drawable/bg_active"
-                android:fontFamily="@font/rr_fonts"
-                android:gravity="center"
-                android:text="@string/en"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_id"
-                android:layout_width="40dp"
-                android:layout_height="28dp"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/bg_active"
-                android:fontFamily="@font/rr_fonts"
-                android:gravity="center"
-                android:text="@string/id"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_zh"
-                android:layout_width="40dp"
-                android:layout_height="28dp"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/bg_active"
-                android:fontFamily="@font/rr_fonts"
-                android:gravity="center"
-                android:text="@string/zh"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Game Arena -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/game_arena"
-            android:layout_width="0dp"
-            android:layout_height="200dp"
-            android:layout_marginTop="16dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/language_bar">
-
-            <!-- Player Card -->
+            <!-- Header -->
             <LinearLayout
-                android:id="@+id/player_choice_card"
-                android:layout_width="100dp"
-                android:layout_height="140dp"
-                android:background="@drawable/bg_active"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/iv_player_choice"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/ic_batu"
-                    android:contentDescription="@string/rock" />
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tv_player_label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/rr_fonts"
-                    android:text="@string/player"
-                    android:textColor="@color/player_red"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    style="@style/Text"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/app_name"
+                    android:textSize="24sp"
+                    app:autoSizeMaxTextSize="24sp"
+                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeTextType="uniform" />
 
-            <!-- VS / Result Text -->
-            <TextView
-                android:id="@+id/result_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/rr_fonts"
-                android:text="@string/vs"
-                android:textColor="@color/text_primary"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/com_choice_card"
-                app:layout_constraintStart_toEndOf="@id/player_choice_card"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <!-- COM Card -->
-            <LinearLayout
-                android:id="@+id/com_choice_card"
-                android:layout_width="100dp"
-                android:layout_height="140dp"
-                android:background="@drawable/bg_active"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/iv_com_choice"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@drawable/ic_refresh"
-                    android:contentDescription="@string/com" />
-
-                <TextView
-                    android:id="@+id/tv_com_label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/rr_fonts"
-                    android:text="@string/com"
-                    android:textColor="@color/com_blue"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <!-- Player Controls -->
-        <TextView
-            android:id="@+id/choose_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/rr_fonts"
-            android:text="@string/choose_move"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/game_arena" />
-
-        <LinearLayout
-            android:id="@+id/player_controls"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/choose_label">
-
-            <LinearLayout
-                android:id="@+id/btn_rock"
-                android:layout_width="0dp"
-                android:layout_height="100dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_active"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
+                <ImageButton
+                    android:id="@+id/btn_about"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:src="@drawable/ic_batu"
-                    android:contentDescription="@string/rock" />
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_icon_button"
+                    android:contentDescription="@string/about"
+                    android:src="@drawable/ic_info" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/rr_fonts"
-                    android:text="@string/rock"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btn_paper"
-                android:layout_width="0dp"
-                android:layout_height="100dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_active"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
+                <ImageButton
+                    android:id="@+id/btn_reset"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:src="@drawable/ic_kertas"
-                    android:contentDescription="@string/paper" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/rr_fonts"
-                    android:text="@string/paper"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:background="@drawable/bg_icon_button"
+                    android:contentDescription="@string/restart"
+                    android:src="@drawable/ic_restart" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/btn_scissor"
-                android:layout_width="0dp"
-                android:layout_height="100dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_active"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@drawable/ic_gunting"
-                    android:contentDescription="@string/scissors" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/rr_fonts"
-                    android:text="@string/scissors"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Round Progress -->
-        <TextView
-            android:id="@+id/round_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/rr_fonts"
-            android:text="@string/round_of"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/player_controls" />
-
-        <ProgressBar
-            android:id="@+id/round_progress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="0dp"
-            android:layout_height="8dp"
-            android:layout_marginTop="8dp"
-            android:max="5"
-            android:progress="0"
-            android:progressDrawable="@drawable/bg_progress"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/round_label" />
-
-        <!-- Reset Button -->
-        <ImageView
-            android:id="@+id/reset_btn"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginTop="16dp"
-            android:padding="8dp"
-            android:src="@drawable/ic_refresh"
-            android:contentDescription="@string/play_again"
-            android:clickable="true"
-            android:focusable="true"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/round_progress" />
-
-        <!-- Game Over Overlay -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/game_over_overlay"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:background="#CC000000"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <TextView
-                android:id="@+id/game_over_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/rr_fonts"
-                android:text="@string/game_over"
-                android:textColor="@color/win_green"
-                android:textSize="36sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toTopOf="@id/play_again_btn"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/final_score_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:fontFamily="@font/rr_fonts"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/game_over_text" />
-
-            <TextView
-                android:id="@+id/play_again_btn"
-                android:layout_width="wrap_content"
+            <include
+                android:id="@+id/language_bar"
+                layout="@layout/language_bar"
+                android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_active"
-                android:fontFamily="@font/rr_fonts"
-                android:gravity="center"
-                android:paddingHorizontal="32dp"
-                android:text="@string/play_again"
-                android:textColor="@color/win_green"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:clickable="true"
-                android:focusable="true"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/final_score_text" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                android:layout_marginTop="@dimen/section_gap" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <!-- Board and controls: stacked in portrait, side by side in landscape -->
+            <LinearLayout
+                style="@style/Panes"
+                android:layout_width="match_parent"
+                android:baselineAligned="false">
 
-</ScrollView>
+                <LinearLayout
+                    style="@style/BoardPane"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <!-- Score -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/section_gap"
+                        android:baselineAligned="false"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Text"
+                                android:text="@string/player"
+                                android:textColor="@color/player"
+                                android:textSize="@dimen/text_label" />
+
+                            <TextView
+                                android:id="@+id/tv_score_player"
+                                style="@style/Text"
+                                android:textSize="@dimen/text_score"
+                                tools:text="0" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Text"
+                                android:text="@string/com"
+                                android:textColor="@color/com"
+                                android:textSize="@dimen/text_label" />
+
+                            <TextView
+                                android:id="@+id/tv_score_com"
+                                style="@style/Text"
+                                android:textSize="@dimen/text_score"
+                                tools:text="0" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Arena -->
+                    <LinearLayout
+                        style="@style/Arena"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="8dp"
+                        android:baselineAligned="false"
+                        android:minHeight="@dimen/arena_min_height"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_card_player"
+                            android:padding="@dimen/choice_padding">
+
+                            <ImageView
+                                android:id="@+id/iv_player_choice"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                tools:ignore="ContentDescription"
+                                tools:src="@drawable/ic_question" />
+                        </FrameLayout>
+
+                        <FrameLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_card_com"
+                            android:padding="@dimen/choice_padding">
+
+                            <ImageView
+                                android:id="@+id/iv_com_choice"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                tools:ignore="ContentDescription"
+                                tools:src="@drawable/ic_question" />
+                        </FrameLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/ControlsPane"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <!-- Round result -->
+                    <TextView
+                        android:id="@+id/tv_status"
+                        style="@style/Text"
+                        android:layout_marginTop="@dimen/section_gap"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center"
+                        android:textSize="@dimen/text_status"
+                        tools:text="@string/choose_move" />
+
+                    <TextView
+                        android:id="@+id/tv_reason"
+                        style="@style/Text"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/text_reason"
+                        tools:text="@string/rules_hint" />
+
+                    <!-- Player controls -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/section_gap"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/btn_rock"
+                            style="@style/ChoiceButton"
+                            android:background="@drawable/bg_choice_rock">
+
+                            <ImageView
+                                android:layout_width="@dimen/choice_image"
+                                android:layout_height="@dimen/choice_image"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_hand_rock" />
+
+                            <TextView
+                                style="@style/Text"
+                                android:layout_marginTop="6dp"
+                                android:text="@string/rock"
+                                android:textSize="@dimen/text_label" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/btn_paper"
+                            style="@style/ChoiceButton"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginEnd="10dp"
+                            android:background="@drawable/bg_choice_paper">
+
+                            <ImageView
+                                android:layout_width="@dimen/choice_image"
+                                android:layout_height="@dimen/choice_image"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_hand_paper" />
+
+                            <TextView
+                                style="@style/Text"
+                                android:layout_marginTop="6dp"
+                                android:text="@string/paper"
+                                android:textSize="@dimen/text_label" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/btn_scissors"
+                            style="@style/ChoiceButton"
+                            android:background="@drawable/bg_choice_scissors">
+
+                            <ImageView
+                                android:layout_width="@dimen/choice_image"
+                                android:layout_height="@dimen/choice_image"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_hand_scissors" />
+
+                            <TextView
+                                style="@style/Text"
+                                android:layout_marginTop="6dp"
+                                android:text="@string/scissors"
+                                android:textSize="@dimen/text_label" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Round progress -->
+                    <TextView
+                        android:id="@+id/tv_round"
+                        style="@style/Text"
+                        android:layout_marginTop="@dimen/section_gap"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/text_round"
+                        tools:text="@string/round_of" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/dot_1"
+                            style="@style/RoundDot" />
+
+                        <TextView
+                            android:id="@+id/dot_2"
+                            style="@style/RoundDot" />
+
+                        <TextView
+                            android:id="@+id/dot_3"
+                            style="@style/RoundDot" />
+
+                        <TextView
+                            android:id="@+id/dot_4"
+                            style="@style/RoundDot" />
+
+                        <TextView
+                            android:id="@+id/dot_5"
+                            style="@style/RoundDot" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Game over; clickable so taps do not reach the game behind it -->
+    <FrameLayout
+        android:id="@+id/game_over_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="@dimen/screen_padding"
+        android:visibility="gone">
+
+        <!-- Scrolls when a short screen or a large font leaves too little height -->
+        <ScrollView
+            android:id="@+id/game_over_card"
+            android:layout_width="300dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_dialog">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/result_padding">
+
+                <ImageView
+                    android:id="@+id/iv_game_over"
+                    android:layout_width="@dimen/result_image"
+                    android:layout_height="@dimen/result_image"
+                    android:importantForAccessibility="no"
+                    tools:src="@drawable/ic_hand_scissors" />
+
+                <TextView
+                    android:id="@+id/tv_game_over"
+                    style="@style/Text"
+                    android:layout_marginTop="12dp"
+                    android:textSize="30sp"
+                    tools:text="@string/win" />
+
+                <TextView
+                    android:id="@+id/tv_final_score"
+                    style="@style/Text"
+                    android:layout_marginTop="4dp"
+                    android:textSize="40sp"
+                    tools:text="3 – 1" />
+
+                <TextView
+                    android:id="@+id/tv_game_over_message"
+                    style="@style/Text"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp"
+                    tools:text="@string/win_message" />
+
+                <Button
+                    android:id="@+id/btn_play_again"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_button"
+                    android:fontFamily="@font/rr_fonts"
+                    android:text="@string/play_again"
+                    android:textAllCaps="false"
+                    android:textColor="@color/on_accent"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</FrameLayout>

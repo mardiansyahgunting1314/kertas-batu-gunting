@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_language_bar"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/btn_id"
+        style="@style/LanguageButton"
+        android:text="@string/language_id" />
+
+    <TextView
+        android:id="@+id/btn_en"
+        style="@style/LanguageButton"
+        android:text="@string/language_en" />
+
+    <TextView
+        android:id="@+id/btn_zh"
+        style="@style/LanguageButton"
+        android:text="@string/language_zh" />
+</LinearLayout>

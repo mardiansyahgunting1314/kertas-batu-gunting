@@ -1,351 +1,403 @@
 package com.arboy.kertasgunitngbatu
 
+import android.app.Dialog
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
-import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.HapticFeedbackConstants
 import android.view.View
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.BounceInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.view.animation.OvershootInterpolator
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
+import androidx.core.os.ConfigurationCompat
+import androidx.core.view.isVisible
+import com.arboy.kertasgunitngbatu.databinding.ActivityMainBinding
+import com.arboy.kertasgunitngbatu.databinding.DialogInfoBinding
+import com.arboy.kertasgunitngbatu.databinding.LanguageBarBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var scorePlayer: TextView
-    private lateinit var scoreCom: TextView
-    private lateinit var ivPlayerChoice: ImageView
-    private lateinit var ivComChoice: ImageView
-    private lateinit var resultText: TextView
-    private lateinit var btnRock: LinearLayout
-    private lateinit var btnPaper: LinearLayout
-    private lateinit var btnScissor: LinearLayout
-    private lateinit var roundLabel: TextView
-    private lateinit var roundProgress: ProgressBar
-    private lateinit var resetBtn: ImageView
-    private lateinit var gameOverOverlay: ConstraintLayout
-    private lateinit var gameOverText: TextView
-    private lateinit var finalScoreText: TextView
-    private lateinit var playAgainBtn: TextView
-    private lateinit var tvPlayerLabel: TextView
-    private lateinit var tvComLabel: TextView
-    private lateinit var chooseLabel: TextView
-    private lateinit var btnEn: TextView
-    private lateinit var btnId: TextView
-    private lateinit var btnZh: TextView
-
-    private var currentState: GameState = GameState.Idle
-    private val engine = GameEngine()
-    private var isAnimating = false
+    private lateinit var binding: ActivityMainBinding
     private val handler = Handler(Looper.getMainLooper())
+
+    private var infoDialog: Dialog? = null
+    private var undoBar: Snackbar? = null
+
+    private var match = Match()
+
+    /** True from the player's tap until the COM hand is revealed. */
+    private var isRevealing = false
+
+    private val choiceButtons: Map<Choice, View>
+        get() = mapOf(
+            Choice.ROCK to binding.btnRock,
+            Choice.PAPER to binding.btnPaper,
+            Choice.SCISSORS to binding.btnScissors
+        )
+
+    private val roundDots: List<TextView>
+        get() = with(binding) { listOf(dot1, dot2, dot3, dot4, dot5) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        bindViews()
-        setupClickListeners()
-        updateLanguageButtonStyles()
-        updateUI()
+        savedInstanceState?.getIntArray(KEY_MATCH)?.let { match = Match.fromIntArray(it) }
+
+        choiceButtons.forEach { (choice, button) ->
+            button.setOnClickListener { onPlayerChoice(choice) }
+        }
+        binding.btnReset.setOnClickListener { restartWithUndo() }
+        binding.btnPlayAgain.setOnClickListener { resetGame() }
+        binding.btnAbout.setOnClickListener { showAbout() }
+        setupLanguageButtons(binding.languageBar)
+
+        render()
+        binding.gameOverOverlay.isVisible = match.isOver
+        if (!preferences(this).getBoolean(KEY_INTRO_SEEN, false)) showIntro()
     }
 
-    private fun bindViews() {
-        scorePlayer = findViewById(R.id.score_player)
-        scoreCom = findViewById(R.id.score_com)
-        ivPlayerChoice = findViewById(R.id.iv_player_choice)
-        ivComChoice = findViewById(R.id.iv_com_choice)
-        resultText = findViewById(R.id.result_text)
-        btnRock = findViewById(R.id.btn_rock)
-        btnPaper = findViewById(R.id.btn_paper)
-        btnScissor = findViewById(R.id.btn_scissor)
-        roundLabel = findViewById(R.id.round_label)
-        roundProgress = findViewById(R.id.round_progress)
-        resetBtn = findViewById(R.id.reset_btn)
-        gameOverOverlay = findViewById(R.id.game_over_overlay)
-        gameOverText = findViewById(R.id.game_over_text)
-        finalScoreText = findViewById(R.id.final_score_text)
-        playAgainBtn = findViewById(R.id.play_again_btn)
-        tvPlayerLabel = findViewById(R.id.tv_player_label)
-        tvComLabel = findViewById(R.id.tv_com_label)
-        chooseLabel = findViewById(R.id.choose_label)
-        btnEn = findViewById(R.id.btn_en)
-        btnId = findViewById(R.id.btn_id)
-        btnZh = findViewById(R.id.btn_zh)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putIntArray(KEY_MATCH, match.toIntArray())
     }
 
-    private fun setupClickListeners() {
-        btnRock.setOnClickListener { onPlayerChoice(Choice.ROCK) }
-        btnPaper.setOnClickListener { onPlayerChoice(Choice.PAPER) }
-        btnScissor.setOnClickListener { onPlayerChoice(Choice.SCISSORS) }
-        resetBtn.setOnClickListener { resetGame() }
-        playAgainBtn.setOnClickListener { resetGame() }
-
-        btnEn.setOnClickListener { setAppLocale("en") }
-        btnId.setOnClickListener { setAppLocale("id") }
-        btnZh.setOnClickListener { setAppLocale("zh") }
+    override fun onDestroy() {
+        // Detach first, so recreating the screen does not count as the user closing the intro.
+        infoDialog?.setOnDismissListener(null)
+        infoDialog?.dismiss()
+        cancelAnimations()
+        super.onDestroy()
     }
+
+    // region Game flow
 
     private fun onPlayerChoice(choice: Choice) {
-        if (isAnimating) return
-        if (currentState is GameState.GameOver) return
-        if (!engine.hasRoundsLeft) return
+        if (isRevealing || match.isOver) return
+        undoBar?.dismiss()
 
-        isAnimating = true
+        // The round is decided up front, so rotating mid-animation never loses or repeats it.
+        match = match.play(choice, Choice.random())
+        isRevealing = true
 
-        currentState = GameState.PlayerSelected(choice)
-        playBounceAnimation(
-            when (choice) {
-                Choice.ROCK -> btnRock
-                Choice.PAPER -> btnPaper
-                Choice.SCISSORS -> btnScissor
-            }
-        )
-
-        ivPlayerChoice.setImageResource(choice.drawableId)
-
-        handler.postDelayed({
-            val comChoice = engine.chooseForCom()
-            currentState = GameState.Revealing(choice, comChoice)
-            revealComChoice(comChoice)
-        }, 300)
+        choiceButtons.getValue(choice).performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        renderControls()
+        showHand(isPlayer = true, choice = choice)
+        pop(binding.ivPlayerChoice)
+        binding.tvStatus.setText(R.string.com_choosing)
+        binding.tvStatus.setTextColor(color(R.color.text_primary))
+        binding.tvReason.text = ""
+        shuffleComHand(SHUFFLE_STEPS)
     }
 
-    private fun revealComChoice(comChoice: Choice) {
-        ivComChoice.rotationY = 0f
-        ivComChoice.animate()
-            .rotationY(360f)
-            .setDuration(500)
-            .setInterpolator(DecelerateInterpolator())
-            .withEndAction {
-                ivComChoice.setImageResource(comChoice.drawableId)
-                evaluateGame()
-            }
-            .start()
-    }
-
-    private fun evaluateGame() {
-        val state = currentState
-        if (state !is GameState.Revealing) return
-
-        val result = engine.playRound(state.playerChoice, state.comChoice)
-
-        currentState = GameState.ShowingResult(state.playerChoice, state.comChoice, result)
-
-        when (result) {
-            GameResult.WIN -> {
-                resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.win_green))
-                resultText.text = getString(R.string.win)
-            }
-            GameResult.LOSE -> {
-                resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.player_red))
-                resultText.text = getString(R.string.lose)
-            }
-            GameResult.DRAW -> {
-                resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.draw_gold))
-                resultText.text = getString(R.string.draw)
-            }
-        }
-
-        slideInResult(result)
-    }
-
-    private fun slideInResult(result: GameResult) {
-        resultText.translationY = 100f
-        resultText.alpha = 0f
-        resultText.animate()
-            .translationY(0f)
-            .alpha(1f)
-            .setDuration(400)
-            .setInterpolator(DecelerateInterpolator())
-            .withEndAction {
-                popScore(result)
-            }
-            .start()
-    }
-
-    private fun popScore(result: GameResult) {
-        if (result == GameResult.DRAW) {
-            updateUI()
-            isAnimating = false
-            checkGameOver()
+    private fun shuffleComHand(stepsLeft: Int) {
+        if (stepsLeft == 0) {
+            revealRound()
             return
         }
-
-        val target = if (result == GameResult.WIN) scorePlayer else scoreCom
-        target.animate()
-            .scaleX(1.5f)
-            .scaleY(1.5f)
-            .setDuration(200)
-            .setInterpolator(AccelerateInterpolator())
-            .withEndAction {
-                updateUI()
-                target.animate()
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(200)
-                    .setInterpolator(BounceInterpolator())
-                    .withEndAction {
-                        isAnimating = false
-                        checkGameOver()
-                    }
-                    .start()
-            }
-            .start()
+        val choices = Choice.values()
+        binding.ivComChoice.setImageResource(choices[stepsLeft % choices.size].image)
+        handler.postDelayed({ shuffleComHand(stepsLeft - 1) }, SHUFFLE_STEP_MS)
     }
 
-    private fun checkGameOver() {
-        if (!engine.isMatchOver) return
+    private fun revealRound() {
+        isRevealing = false
+        render()
+        pop(binding.ivComChoice)
 
-        val finalResult = engine.matchResult
-        currentState = GameState.GameOver(finalResult, engine.score.playerWins, engine.score.comWins)
-        showGameOver(finalResult)
-    }
+        binding.tvStatus.alpha = 0f
+        binding.tvStatus.translationY = resources.displayMetrics.density * 16
+        binding.tvStatus.animate().alpha(1f).translationY(0f)
+            .setDuration(300).setInterpolator(DecelerateInterpolator()).start()
 
-    private fun showGameOver(result: GameResult) {
-        gameOverOverlay.visibility = View.VISIBLE
-        gameOverOverlay.alpha = 0f
-        gameOverOverlay.scaleX = 0.8f
-        gameOverOverlay.scaleY = 0.8f
-
-        gameOverText.text = when (result) {
-            GameResult.WIN -> getString(R.string.win)
-            GameResult.LOSE -> getString(R.string.lose)
-            GameResult.DRAW -> getString(R.string.draw)
+        when (match.rounds.last().result) {
+            GameResult.WIN -> pop(binding.tvScorePlayer)
+            GameResult.LOSE -> pop(binding.tvScoreCom)
+            GameResult.DRAW -> Unit
         }
-        gameOverText.setTextColor(
-            when (result) {
-                GameResult.WIN -> androidx.core.content.ContextCompat.getColor(this, R.color.win_green)
-                GameResult.LOSE -> androidx.core.content.ContextCompat.getColor(this, R.color.player_red)
-                GameResult.DRAW -> androidx.core.content.ContextCompat.getColor(this, R.color.draw_gold)
-            }
-        )
 
-        finalScoreText.text = "${getString(R.string.player)} ${engine.score.playerWins} - ${engine.score.comWins} ${getString(R.string.com)}"
+        // Leave the last round on screen long enough to be read.
+        if (match.isOver) handler.postDelayed(::showGameOver, GAME_OVER_DELAY_MS)
+    }
 
-        gameOverOverlay.animate()
-            .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(500)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
+    private fun showGameOver() {
+        binding.gameOverOverlay.apply {
+            isVisible = true
+            alpha = 0f
+            animate().alpha(1f).setDuration(250).start()
+        }
+        pop(binding.gameOverCard)
     }
 
     private fun resetGame() {
-        isAnimating = false
-        currentState = GameState.Idle
-        engine.reset()
-        ivComChoice.setImageResource(R.drawable.ic_refresh)
-        ivPlayerChoice.setImageResource(R.drawable.ic_batu)
+        cancelAnimations()
+        match = Match()
+        isRevealing = false
+        binding.gameOverOverlay.isVisible = false
+        render()
+    }
 
-        gameOverOverlay.animate()
-            .alpha(0f)
-            .setDuration(200)
-            .withEndAction {
-                gameOverOverlay.visibility = View.GONE
+    /** Restarting mid-match throws the score away, so offer a way back. */
+    private fun restartWithUndo() {
+        val previous = match
+        resetGame()
+        undoBar = Snackbar.make(binding.root, R.string.match_restarted, UNDO_MS)
+            .setAction(R.string.undo) {
+                match = previous
+                render()
+                binding.gameOverOverlay.isVisible = match.isOver
             }
-            .start()
-
-        updateUI()
+            .also { it.show() }
     }
 
-    private fun updateUI() {
-        val player = getString(R.string.player)
-        val com = getString(R.string.com)
-        scorePlayer.text = "$player  ${engine.score.playerWins}"
-        scoreCom.text = "${engine.score.comWins}  $com"
-        roundLabel.text = getString(R.string.round_of, engine.currentRound)
-        roundProgress.progress = engine.score.round
-        resultText.text = getString(R.string.vs)
-        resultText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.text_primary))
-        tvPlayerLabel.text = player
-        tvComLabel.text = com
-    }
-
-    private fun playBounceAnimation(view: View) {
-        view.animate()
-            .scaleX(1.15f)
-            .scaleY(1.15f)
-            .setDuration(150)
-            .setInterpolator(AccelerateInterpolator())
-            .withEndAction {
-                view.animate()
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(150)
-                    .setInterpolator(BounceInterpolator())
-                    .start()
-            }
-            .start()
-    }
-
-    private fun updateLanguageButtonStyles() {
-        val currentLang = getCurrentLocale().language
-        val isEn = currentLang == "en"
-        val isId = currentLang == "in" || currentLang == "id"
-        val isZh = currentLang == "zh"
-
-        btnEn.setBackgroundResource(if (isEn) R.drawable.bg_active else 0)
-        btnId.setBackgroundResource(if (isId) R.drawable.bg_active else 0)
-        btnZh.setBackgroundResource(if (isZh) R.drawable.bg_active else 0)
-    }
-
-    private fun getCurrentLocale(): Locale {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            resources.configuration.locales[0]
-        } else {
-            resources.configuration.locale
+    private fun cancelAnimations() {
+        handler.removeCallbacksAndMessages(null)
+        with(binding) {
+            listOf(
+                ivPlayerChoice, ivComChoice, tvStatus, tvScorePlayer, tvScoreCom,
+                gameOverOverlay, gameOverCard
+            )
+        }.forEach {
+            it.animate().cancel()
+            it.alpha = 1f
+            it.scaleX = 1f
+            it.scaleY = 1f
+            it.translationY = 0f
         }
     }
 
-    private fun setAppLocale(language: String) {
-        val locale = Locale(language)
-        Locale.setDefault(locale)
-        val config = Configuration(resources.configuration)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            config.setLocale(locale)
-        } else {
-            config.locale = locale
+    // endregion
+
+    // region Rendering
+
+    private fun render() {
+        val lastRound = match.rounds.lastOrNull()
+
+        binding.tvScorePlayer.text = match.playerWins.toString()
+        binding.tvScoreCom.text = match.comWins.toString()
+        binding.tvRound.text = getString(
+            R.string.round_of,
+            if (match.isOver) match.rounds.size else match.rounds.size + 1,
+            Match.MAX_ROUNDS
+        )
+        roundDots.forEachIndexed { index, dot ->
+            val result = match.rounds.getOrNull(index)?.result
+            dot.background.mutate().setTint(color(result?.color ?: R.color.surface_stroke))
+            // A symbol as well as a colour, for players who cannot tell the colours apart.
+            dot.text = when (result) {
+                GameResult.WIN -> "✓"
+                GameResult.LOSE -> "✕"
+                GameResult.DRAW -> "="
+                null -> ""
+            }
+            dot.contentDescription = when (result) {
+                GameResult.WIN -> getString(R.string.round_win)
+                GameResult.LOSE -> getString(R.string.round_lose)
+                GameResult.DRAW -> getString(R.string.round_draw)
+                null -> null
+            }
         }
-        resources.updateConfiguration(config, resources.displayMetrics)
 
-        getSharedPreferences("settings", Context.MODE_PRIVATE)
-            .edit()
-            .putString("language", language)
-            .apply()
+        showHand(isPlayer = true, choice = lastRound?.player)
+        showHand(isPlayer = false, choice = lastRound?.com)
 
-        recreate()
+        if (lastRound == null) {
+            binding.tvStatus.setText(R.string.choose_move)
+            binding.tvStatus.setTextColor(color(R.color.text_primary))
+            binding.tvReason.setText(R.string.rules_hint)
+        } else {
+            binding.tvStatus.showResult(
+                lastRound.result, R.string.round_win, R.string.round_lose, R.string.round_draw
+            )
+            binding.tvReason.text = describe(lastRound)
+        }
+
+        renderControls()
+        renderGameOver()
+    }
+
+    private fun renderControls() {
+        val enabled = !isRevealing && !match.isOver
+        choiceButtons.values.forEach {
+            it.isEnabled = enabled
+            it.alpha = if (enabled) 1f else 0.5f
+        }
+        binding.btnReset.isEnabled = match.rounds.isNotEmpty()
+        binding.btnReset.alpha = if (binding.btnReset.isEnabled) 1f else 0.4f
+    }
+
+    private fun renderGameOver() {
+        binding.tvGameOver.showResult(match.result, R.string.win, R.string.lose, R.string.draw)
+        binding.tvGameOverMessage.setText(
+            when (match.result) {
+                GameResult.WIN -> R.string.win_message
+                GameResult.LOSE -> R.string.lose_message
+                GameResult.DRAW -> R.string.draw_message
+            }
+        )
+        binding.tvFinalScore.text =
+            getString(R.string.final_score, match.playerWins, match.comWins)
+        match.rounds.lastOrNull()?.let { binding.ivGameOver.setImageResource(it.player.image) }
+    }
+
+    private fun showHand(isPlayer: Boolean, choice: Choice?) {
+        val view = if (isPlayer) binding.ivPlayerChoice else binding.ivComChoice
+        view.setImageResource(choice?.image ?: R.drawable.ic_question)
+        view.contentDescription = choice?.let { getString(it.label) }
+    }
+
+    private fun describe(round: Round): String = when (round.result) {
+        GameResult.DRAW -> getString(R.string.reason_draw, getString(round.player.label))
+        GameResult.WIN ->
+            getString(R.string.reason_beats, getString(round.player.label), getString(round.com.label))
+        GameResult.LOSE ->
+            getString(R.string.reason_beats, getString(round.com.label), getString(round.player.label))
+    }
+
+    private fun TextView.showResult(result: GameResult, win: Int, lose: Int, draw: Int) {
+        setText(
+            when (result) {
+                GameResult.WIN -> win
+                GameResult.LOSE -> lose
+                GameResult.DRAW -> draw
+            }
+        )
+        setTextColor(color(result.color))
+    }
+
+    private fun pop(view: View) {
+        view.scaleX = 0.6f
+        view.scaleY = 0.6f
+        view.animate().scaleX(1f).scaleY(1f)
+            .setDuration(350).setInterpolator(OvershootInterpolator(2.5f)).start()
+    }
+
+    private fun color(id: Int) = ContextCompat.getColor(this, id)
+
+    private val Choice.image: Int
+        get() = when (this) {
+            Choice.ROCK -> R.drawable.ic_hand_rock
+            Choice.PAPER -> R.drawable.ic_hand_paper
+            Choice.SCISSORS -> R.drawable.ic_hand_scissors
+        }
+
+    private val Choice.label: Int
+        get() = when (this) {
+            Choice.ROCK -> R.string.rock
+            Choice.PAPER -> R.string.paper
+            Choice.SCISSORS -> R.string.scissors
+        }
+
+    private val GameResult.color: Int
+        get() = when (this) {
+            GameResult.WIN -> R.color.win_green
+            GameResult.LOSE -> R.color.lose_red
+            GameResult.DRAW -> R.color.draw_gold
+        }
+
+    // endregion
+
+    // region Intro and about
+
+    private fun showIntro() {
+        showInfo(R.string.intro_title, getString(R.string.intro_body), R.string.intro_start, isIntro = true)
+            .setOnDismissListener {
+                preferences(this).edit().putBoolean(KEY_INTRO_SEEN, true).apply()
+            }
+    }
+
+    private fun showAbout() {
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        showInfo(R.string.app_name, getString(R.string.about_body, version), R.string.close, isIntro = false)
+    }
+
+    private fun showInfo(title: Int, body: String, button: Int, isIntro: Boolean): Dialog {
+        val info = DialogInfoBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setBackground(ContextCompat.getDrawable(this, R.drawable.bg_dialog))
+            .setView(info.root)
+            .create()
+        info.tvInfoTitle.setText(title)
+        info.tvInfoBody.text = body
+        info.infoLanguageBar.root.isVisible = isIntro
+        setupLanguageButtons(info.infoLanguageBar)
+        info.tvInfoLink.isVisible = !isIntro
+        info.tvInfoLink.setOnClickListener { openAuthorPage() }
+        info.btnInfoClose.setText(button)
+        info.btnInfoClose.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+        infoDialog = dialog
+        return dialog
+    }
+
+    /** Opens in the browser, so the app itself needs no INTERNET permission. */
+    private fun openAuthorPage() {
+        val uri = Uri.parse("https://" + getString(R.string.author_link))
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (e: ActivityNotFoundException) {
+            // No browser installed; the address stays readable in the dialog.
+        }
+    }
+
+    // endregion
+
+    // region Language
+
+    private fun setupLanguageButtons(bar: LanguageBarBinding) {
+        val current = savedLanguage(this)
+        mapOf("id" to bar.btnId, "en" to bar.btnEn, "zh" to bar.btnZh)
+            .forEach { (language, button) ->
+                button.isSelected = language == current
+                button.setOnClickListener {
+                    if (language != current) {
+                        preferences(this).edit().putString(KEY_LANGUAGE, language).apply()
+                        recreate()
+                    }
+                }
+            }
     }
 
     override fun attachBaseContext(newBase: Context) {
-        val prefs = newBase.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val lang = prefs.getString("language", "id") ?: "id"
-        val locale = Locale(lang)
+        val locale = Locale(savedLanguage(newBase))
         Locale.setDefault(locale)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val config = Configuration(newBase.resources.configuration)
-            config.setLocale(locale)
-            super.attachBaseContext(newBase.createConfigurationContext(config))
-        } else {
-            val config = Configuration(newBase.resources.configuration)
-            config.locale = locale
-            newBase.resources.updateConfiguration(config, newBase.resources.displayMetrics)
-            super.attachBaseContext(newBase)
-        }
+        val config = Configuration(newBase.resources.configuration)
+        config.setLocale(locale)
+        super.attachBaseContext(newBase.createConfigurationContext(config))
     }
 
-    private val Choice.drawableId: Int
-        get() = when (this) {
-            Choice.ROCK -> R.drawable.ic_batu
-            Choice.PAPER -> R.drawable.ic_kertas
-            Choice.SCISSORS -> R.drawable.ic_gunting
-        }
+    private fun preferences(context: Context) =
+        context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    /** The player's choice, else the phone's language, else English. */
+    private fun savedLanguage(context: Context): String =
+        preferences(context).getString(KEY_LANGUAGE, null)
+            ?: when (ConfigurationCompat.getLocales(context.resources.configuration)[0]?.language) {
+                "id", "in" -> "id"
+                "zh" -> "zh"
+                else -> "en"
+            }
+
+    // endregion
+
+    private companion object {
+        const val KEY_MATCH = "match"
+        const val KEY_INTRO_SEEN = "intro_seen"
+        const val KEY_LANGUAGE = "language"
+        const val SHUFFLE_STEPS = 8
+        const val SHUFFLE_STEP_MS = 90L
+        const val GAME_OVER_DELAY_MS = 1200L
+        const val UNDO_MS = 6000
+    }
 }

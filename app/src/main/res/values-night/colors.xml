@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_top">#2B2160</color>
+    <color name="background_bottom">#15122E</color>
+    <color name="surface">#2F2A5C</color>
+    <color name="surface_stroke">#4A4385</color>
+    <color name="surface_dialog">#352E6B</color>
+    <color name="player">#FF8FA3</color>
+    <color name="com">#7CC0FF</color>
+    <color name="win_green">#5BE584</color>
+    <color name="lose_red">#FF8093</color>
+    <color name="draw_gold">#FFD34F</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#C9C4EA</color>
+    <color name="ripple">#33FFFFFF</color>
+    <color name="link">#FFC93C</color>
+    <color name="on_result">#15122E</color>
+    <bool name="light_bars">false</bool>
+</resources>

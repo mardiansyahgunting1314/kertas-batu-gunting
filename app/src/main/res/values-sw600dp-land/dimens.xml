@@ -1,0 +1,10 @@
+<resources>
+    <dimen name="column_width">880dp</dimen>
+    <dimen name="arena_height">300dp</dimen>
+    <dimen name="choice_image">96dp</dimen>
+    <dimen name="text_label">18sp</dimen>
+    <dimen name="text_status">32sp</dimen>
+    <dimen name="text_reason">18sp</dimen>
+    <dimen name="text_round">16sp</dimen>
+    <dimen name="text_score">48sp</dimen>
+</resources>

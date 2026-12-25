@@ -2,50 +2,68 @@ package com.arboy.kertasgunitngbatu
 
 import kotlin.random.Random
 
-/** Rules, scoring and rounds of one match: best of five, first to three wins. */
-class GameEngine(private val random: Random = Random.Default) {
+enum class Choice {
+    ROCK, PAPER, SCISSORS;
 
-    var score = ScoreState()
-        private set
+    fun beats(other: Choice): Boolean = when (this) {
+        ROCK -> other == SCISSORS
+        PAPER -> other == ROCK
+        SCISSORS -> other == PAPER
+    }
 
-    /** Number of the round being played, from 1 to [MAX_ROUNDS]. */
-    val currentRound: Int get() = minOf(score.round + 1, MAX_ROUNDS)
+    companion object {
+        fun random(random: Random = Random.Default): Choice = values().random(random)
+    }
+}
 
-    val hasRoundsLeft: Boolean get() = score.round < MAX_ROUNDS
+enum class GameResult { WIN, LOSE, DRAW }
 
-    val isMatchOver: Boolean
-        get() = score.playerWins >= WINS_NEEDED || score.comWins >= WINS_NEEDED || !hasRoundsLeft
-
-    val matchResult: GameResult
+/** One played round, seen from the player's side. */
+data class Round(val player: Choice, val com: Choice) {
+    val result: GameResult
         get() = when {
-            score.playerWins > score.comWins -> GameResult.WIN
-            score.comWins > score.playerWins -> GameResult.LOSE
+            player == com -> GameResult.DRAW
+            player.beats(com) -> GameResult.WIN
+            else -> GameResult.LOSE
+        }
+}
+
+/**
+ * Immutable state of a best-of-5 match. A draw uses up a round but gives no point.
+ * Has no Android dependencies, so the rules can be unit tested on the JVM.
+ */
+data class Match(val rounds: List<Round> = emptyList()) {
+
+    val playerWins: Int get() = rounds.count { it.result == GameResult.WIN }
+    val comWins: Int get() = rounds.count { it.result == GameResult.LOSE }
+
+    val isOver: Boolean
+        get() = playerWins >= WINS_NEEDED || comWins >= WINS_NEEDED || rounds.size >= MAX_ROUNDS
+
+    /** Result of the match so far; final once [isOver] is true. */
+    val result: GameResult
+        get() = when {
+            playerWins > comWins -> GameResult.WIN
+            playerWins < comWins -> GameResult.LOSE
             else -> GameResult.DRAW
         }
 
-    fun chooseForCom(): Choice = Choice.values().random(random)
-
-    /** Judges one round from the player's side and records it in the score. */
-    fun playRound(player: Choice, com: Choice): GameResult {
-        val result = when {
-            player == com -> GameResult.DRAW
-            player beats com -> GameResult.WIN
-            else -> GameResult.LOSE
-        }
-        score = score.copy(
-            playerWins = score.playerWins + if (result == GameResult.WIN) 1 else 0,
-            comWins = score.comWins + if (result == GameResult.LOSE) 1 else 0,
-            round = score.round + 1
-        )
-        return result
+    fun play(player: Choice, com: Choice): Match {
+        check(!isOver) { "Match is already over" }
+        return copy(rounds = rounds + Round(player, com))
     }
 
-    fun reset() {
-        score = ScoreState()
-    }
+    /** Flat form that fits in a Bundle. */
+    fun toIntArray(): IntArray =
+        rounds.flatMap { listOf(it.player.ordinal, it.com.ordinal) }.toIntArray()
 
     companion object {
         const val MAX_ROUNDS = 5
         const val WINS_NEEDED = 3
+
+        fun fromIntArray(data: IntArray): Match {
+            val choices = Choice.values()
+            return Match(data.toList().chunked(2) { Round(choices[it[0]], choices[it[1]]) })
+        }
     }
 }

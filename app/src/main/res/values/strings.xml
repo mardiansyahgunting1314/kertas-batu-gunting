@@ -1,20 +1,38 @@
 <resources>
-    <string name="app_name">KGB (Kertas Gunting Batu)</string>
-    <string name="player">Pemain</string>
-    <string name="com">COM</string>
+    <string name="app_name">Kertas Gunting Batu</string>
+    <string name="player">Kamu</string>
+    <string name="com">Komputer</string>
     <string name="rock">Batu</string>
     <string name="paper">Kertas</string>
     <string name="scissors">Gunting</string>
-    <string name="vs">VS</string>
-    <string name="win">Kamu Menang!</string>
-    <string name="lose">Kamu Kalah!</string>
-    <string name="draw">Seri!</string>
-    <string name="round_of">Ronde %d dari 5</string>
-    <string name="score">Skor</string>
-    <string name="play_again">Main Lagi</string>
-    <string name="game_over">Game Over</string>
-    <string name="en">EN</string>
-    <string name="id">ID</string>
-    <string name="zh">中文</string>
     <string name="choose_move">Pilih gerakanmu!</string>
+    <string name="rules_hint">Menang 3 kali untuk juara</string>
+    <string name="com_choosing">Komputer memilih…</string>
+    <string name="round_win">Kamu menang!</string>
+    <string name="round_lose">Komputer menang!</string>
+    <string name="round_draw">Seri!</string>
+    <string name="reason_beats">%1$s mengalahkan %2$s</string>
+    <string name="reason_draw">Sama-sama %1$s</string>
+    <string name="round_of">Ronde %1$d dari %2$d</string>
+    <string name="win">Kamu Juara!</string>
+    <string name="lose">Kamu Kalah</string>
+    <string name="draw">Hasil Seri</string>
+    <string name="win_message">Hebat! Pertahankan ya.</string>
+    <string name="lose_message">Jangan menyerah, coba lagi!</string>
+    <string name="draw_message">Sama kuat! Main sekali lagi?</string>
+    <string name="final_score" translatable="false">%1$d – %2$d</string>
+    <string name="play_again">Main Lagi</string>
+    <string name="restart">Mulai ulang</string>
+    <string name="language_id" translatable="false">Indonesia</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_zh" translatable="false">中文</string>
+    <string name="intro_title">Selamat datang!</string>
+    <string name="intro_body">Lawan komputer dan jadilah yang pertama menang 3 kali.\n\n• Offline, tanpa internet\n• Tanpa login\n• Open source</string>
+    <string name="intro_start">Mulai Main</string>
+    <string name="about">Tentang</string>
+    <string name="about_body">Versi %1$s\n\nOffline, tanpa internet dan tanpa login.\nOpen source, lisensi MIT.\n\nDibuat oleh Mardiansyah Gunting</string>
+    <string name="close">Tutup</string>
+    <string name="author_link" translatable="false">github.com/mardiansyahgunting1314</string>
+    <string name="match_restarted">Permainan diulang</string>
+    <string name="undo">Urungkan</string>
 </resources>
