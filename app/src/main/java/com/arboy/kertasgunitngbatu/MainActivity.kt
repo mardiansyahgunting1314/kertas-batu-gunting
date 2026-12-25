@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
         undoBar?.dismiss()
 
         // The round is decided up front, so rotating mid-animation never loses or repeats it.
-        match = match.play(choice, Choice.values().random())
+        match = match.play(choice, Choice.random())
         isRevealing = true
 
         choiceButtons.getValue(choice).performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)

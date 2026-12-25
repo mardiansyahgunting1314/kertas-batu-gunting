@@ -1,5 +1,7 @@
 package com.arboy.kertasgunitngbatu
 
+import kotlin.random.Random
+
 enum class Choice {
     ROCK, PAPER, SCISSORS;
 
@@ -7,6 +9,10 @@ enum class Choice {
         ROCK -> other == SCISSORS
         PAPER -> other == ROCK
         SCISSORS -> other == PAPER
+    }
+
+    companion object {
+        fun random(random: Random = Random.Default): Choice = values().random(random)
     }
 }
 
