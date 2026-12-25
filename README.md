@@ -1,44 +1,51 @@
-# ✂️ KertasGuntingBatu (Rock Paper Scissors)
+<p align="center"><img src="docs/images/icon-512.png" width="112" alt="App icon"></p>
 
-Rock Paper Scissors game with a playful dark theme, 3-language support, and best-of-5 scoring system.
+# Kertas Gunting Batu (Rock Paper Scissors)
+
+A friendly best-of-5 Rock Paper Scissors game for Android, playable in Indonesian, English and Mandarin.
+
+| Start | Round result | Game over |
+|---|---|---|
+| ![Start screen](docs/images/start.png) | ![Round result](docs/images/round.png) | ![Game over](docs/images/game-over.png) |
+
+![Tablet, landscape](docs/images/tablet.png)
 
 ## Features
 
-- 🎮 **Best of 5** — First to 3 wins takes the match
-- 🌍 **3 Languages** — English, Indonesia, 中文 (Mandarin)
-- 🎬 **Smooth Animations** — Bounce on tap, flip reveal, slide results, pop score
-- 🏆 **Game Over Overlay** — Win/Lose/Draw with final score
-- 🌙 **Dark Theme** — Gradient background with vibrant accents
+- **Best of 5:** first to 3 wins takes the match. Draws use up a round; after 5 rounds the higher score wins.
+- **Clear results:** every round explains why it was won ("Rock beats Scissors") and is tracked by a marker with both a colour and a symbol.
+- **Offline:** no internet permission and no login.
+- **3 languages:** Indonesia, English, 中文. Starts in the phone's language (English if it is not one of these) and remembers your choice.
+- **Phones and tablets:** one APK with layouts for portrait and landscape, in light and dark themes.
+- **Keeps your match:** score and rounds survive rotation and language changes, and a restart can be undone.
+- **Vector artwork:** the icon and hand illustrations stay sharp on every screen.
 
-## Screenshots
+## Install
 
-| Game Arena | Result | Game Over |
-|---|---|---|
-| *(screenshot needed)* | *(screenshot needed)* | *(screenshot needed)* |
+1. Download the APK from [Releases](https://github.com/mardiansyahgunting1314/kertas-batu-gunting/releases).
+2. Open it on your phone or tablet and allow installing from this source when Android asks.
 
-## Tech Stack
+Requires Android 5.0 or newer.
 
-- **Language:** Kotlin 1.7.20
-- **Min SDK:** 21
-- **Target SDK:** 33
-- **Architecture:** Single Activity, XML layouts, sealed class state machine
-- **Dependencies:** AndroidX AppCompat, Material, ConstraintLayout
+## Tech
 
-## How to Build
+- Kotlin, XML layouts, View Binding, Material Components
+- Min SDK 21, target SDK 34
+- JUnit and Robolectric tests for the rules and the game screen
+- `GameEngine.kt` holds the rules with no Android dependencies; `MainActivity.kt` renders them
+
+## Build and test
+
+Requires JDK 17 and the Android SDK (set `ANDROID_HOME`, or open the project in Android Studio).
 
 ```bash
 ./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew assembleRelease   # signed with ~/.android/debug.keystore
 ```
 
-## How to Play
+## Credits
 
-1. Select **Rock**, **Paper**, or **Scissors**
-2. Watch the COM choice reveal with a flip animation
-3. See the result (Win/Lose/Draw) with score update
-4. First to **3 wins** wins the game
-5. If tied after 5 rounds, higher score wins
-6. Tap **Play Again** to restart
+Made by [Mardiansyah Gunting](https://github.com/mardiansyahgunting1314). Open source, [MIT license](LICENSE).
 
-## Language
-
-Tap **EN** / **ID** / **中文** in the top-right corner to switch languages. Your preference is saved.
+Font: [Righteous](https://fonts.google.com/specimen/Righteous) by Astigmatic, SIL Open Font License 1.1.

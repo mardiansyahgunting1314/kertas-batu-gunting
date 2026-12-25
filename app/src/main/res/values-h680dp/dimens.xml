@@ -1,0 +1,9 @@
+<resources>
+    <!-- Regular phones and larger -->
+    <dimen name="screen_padding">20dp</dimen>
+    <dimen name="section_gap">20dp</dimen>
+    <dimen name="arena_min_height">150dp</dimen>
+    <dimen name="arena_height">220dp</dimen>
+    <dimen name="choice_image">72dp</dimen>
+    <dimen name="choice_padding">12dp</dimen>
+</resources>

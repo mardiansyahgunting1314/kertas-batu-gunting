@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:importantForAccessibility="no"
+            android:src="@mipmap/ic_launcher_round" />
+
+        <TextView
+            android:id="@+id/tv_info_title"
+            style="@style/Text"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textSize="26sp"
+            tools:text="@string/intro_title" />
+
+        <include
+            android:id="@+id/info_language_bar"
+            layout="@layout/language_bar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tv_info_body"
+            style="@style/Text"
+            android:layout_marginTop="12dp"
+            android:lineSpacingMultiplier="1.2"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            tools:text="@string/intro_body" />
+
+        <TextView
+            android:id="@+id/tv_info_link"
+            style="@style/Text"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="@string/author_link"
+            android:textColor="@color/link"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btn_info_close"
+            style="@style/Widget.AppCompat.Button.Borderless"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_button"
+            android:fontFamily="@font/rr_fonts"
+            android:textAllCaps="false"
+            android:textColor="@color/on_accent"
+            android:textSize="18sp"
+            tools:text="@string/close" />
+    </LinearLayout>
+</ScrollView>

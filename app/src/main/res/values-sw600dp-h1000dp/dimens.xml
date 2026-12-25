@@ -1,0 +1,14 @@
+<resources>
+    <!-- Portrait tablets -->
+    <dimen name="screen_padding">32dp</dimen>
+    <dimen name="section_gap">36dp</dimen>
+    <dimen name="arena_min_height">150dp</dimen>
+    <dimen name="arena_height">380dp</dimen>
+    <dimen name="choice_image">128dp</dimen>
+    <dimen name="choice_padding">20dp</dimen>
+    <dimen name="text_label">22sp</dimen>
+    <dimen name="text_status">38sp</dimen>
+    <dimen name="text_reason">22sp</dimen>
+    <dimen name="text_round">20sp</dimen>
+    <dimen name="text_score">60sp</dimen>
+</resources>

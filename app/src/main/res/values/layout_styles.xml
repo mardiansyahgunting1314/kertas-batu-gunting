@@ -1,0 +1,24 @@
+<resources>
+    <!-- Phone, portrait: board above controls, the arena takes the free height -->
+    <style name="GameColumn">
+        <item name="android:layout_width">match_parent</item>
+    </style>
+    <style name="Arena">
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="Panes">
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="BoardPane">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="ControlsPane">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>

@@ -1,0 +1,22 @@
+<resources>
+    <!-- Tablet, portrait: centred column of limited width, so nothing stretches -->
+    <style name="GameColumn">
+        <item name="android:layout_width">@dimen/column_width</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+    </style>
+    <style name="Arena">
+        <item name="android:layout_height">@dimen/arena_height</item>
+    </style>
+    <style name="Panes">
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="BoardPane">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="ControlsPane">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>

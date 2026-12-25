@@ -1,0 +1,16 @@
+<resources>
+    <!-- Compact sizes, so short screens show the whole game without scrolling -->
+    <dimen name="screen_padding">12dp</dimen>
+    <dimen name="section_gap">8dp</dimen>
+    <dimen name="arena_min_height">80dp</dimen>
+    <dimen name="arena_height">104dp</dimen>
+    <dimen name="choice_image">48dp</dimen>
+    <dimen name="choice_padding">8dp</dimen>
+    <dimen name="text_label">15sp</dimen>
+    <dimen name="text_status">26sp</dimen>
+    <dimen name="text_reason">16sp</dimen>
+    <dimen name="text_round">14sp</dimen>
+    <dimen name="text_score">40sp</dimen>
+    <!-- Used by tablets only; phones fill the width -->
+    <dimen name="column_width">560dp</dimen>
+</resources>
